@@ -46,3 +46,10 @@ Desde la raíz del proyecto:
 ```bash
 python -m unittest discover -s tests
 ```
+
+## Interfaz web
+
+También incluye una interfaz web minimalista sin dependencias externas:
+
+```powershell
+python web/app.py
