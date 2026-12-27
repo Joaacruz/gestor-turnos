@@ -53,3 +53,6 @@ También incluye una interfaz web minimalista sin dependencias externas:
 
 ```powershell
 python web/app.py
+```
+
+Después abrí `http://localhost:8000` en el navegador para listar turnos (con filtro por fecha o recurso), agregar nuevos y cancelar por id.
