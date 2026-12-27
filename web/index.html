@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de turnos</title>
+  <style>
+    :root {
+      --fondo: #f4f4f2;
+      --papel: #ffffff;
+      --texto: #1c1c1b;
+      --suave: #6d6c68;
+      --linea: #e6e4df;
+      --acento: #1f6f64;
+      --acento-activo: #18594f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 72px 24px 96px;
+    }
+
+    header { margin-bottom: 40px; }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    p { margin: 0; }
+
+    .bajada {
+      max-width: 38rem;
+      color: var(--suave);
+    }
+
+    section {
+      background: var(--papel);
+      border: 1px solid var(--linea);
+      border-radius: 18px;
+      padding: 28px;
+    }
+
+    section + section { margin-top: 24px; }
+
+    .encabezado {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .filtros,
+    .campos {
+      display: grid;
+      gap: 16px 20px;
+    }
+
+    .filtros {
+      grid-template-columns: 1fr 1fr auto;
+      align-items: end;
+      margin-bottom: 28px;
+    }
+
+    .campos { grid-template-columns: 1fr 1fr; }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--suave);
+      font-size: 0.875rem;
+    }
+
+    input, button { font: inherit; }
+
+    input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--linea);
+      border-radius: 10px;
+      background: var(--papel);
+      color: var(--texto);
+    }
+
+    input:focus {
+      outline: 2px solid var(--acento);
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+
+    .acciones {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      height: 44px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--acento);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--acento-activo); }
+
+    button.secundario {
+      background: transparent;
+      color: var(--texto);
+      border-color: var(--linea);
+    }
+
+    button.secundario:hover { background: var(--fondo); }
+
+    button.texto {
+      height: 36px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--acento);
+      border-color: transparent;
+    }
+
+    button.texto:hover { background: var(--fondo); }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      padding: 0 12px 12px;
+      color: var(--suave);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    td {
+      padding: 16px 12px;
+      border-top: 1px solid var(--linea);
+      vertical-align: middle;
+    }
+
+    td.vacio {
+      padding: 28px 12px;
+      color: var(--suave);
+    }
+
+    tr.cancelado td { color: var(--suave); }
+
+    .aviso {
+      min-height: 1.5em;
+      margin: 16px 0 0;
+      color: var(--suave);
+    }
+
+    .aviso.error { color: var(--texto); }
+
+    @media (max-width: 720px) {
+      main { padding: 40px 16px 64px; }
+      .filtros, .campos { grid-template-columns: 1fr; }
+      .acciones { flex-wrap: wrap; }
+      .tabla { overflow-x: auto; }
+      table { min-width: 680px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Gestor de turnos</h1>
+      <p class="bajada">Reservas para canchas y barberías. Dos turnos activos no pueden compartir horario en el mismo recurso.</p>
+    </header>
+
+    <section>
+      <div class="encabezado">
+        <h2>Turnos</h2>
+      </div>
+      <form id="filtros" class="filtros">
+        <label>Fecha
+          <input id="filtro-fecha" type="date">
+        </label>
+        <label>Recurso
+          <input id="filtro-recurso" type="text" placeholder="Cancha, sillón…">
+        </label>
+        <div class="acciones">
+          <button type="submit">Filtrar</button>
+          <button id="limpiar" class="secundario" type="button">Limpiar</button>
+        </div>
+      </form>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th>Id</th>
+              <th>Cliente</th>
+              <th>Recurso</th>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Duración</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="encabezado">
+        <h2>Nuevo turno</h2>
+      </div>
+      <form id="alta">
+        <div class="campos">
+          <label>Id
+            <input name="id" required>
+          </label>
+          <label>Cliente
+            <input name="cliente" required>
+          </label>
+          <label>Recurso
+            <input name="recurso" required placeholder="Cancha 1">
+          </label>
+          <label>Fecha
+            <input name="fecha" type="date" required>
+          </label>
+          <label>Hora de inicio
+            <input name="hora_inicio" type="time" required>
+          </label>
+          <label>Duración (minutos)
+            <input name="duracion_min" type="number" min="1" step="1" required>
+          </label>
+        </div>
+        <p id="aviso" class="aviso" role="status"></p>
+        <div class="acciones">
+          <button type="submit">Agregar turno</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script>
+    const cuerpo = document.querySelector("#cuerpo");
+    const aviso = document.querySelector("#aviso");
+    const filtroFecha = document.querySelector("#filtro-fecha");
+    const filtroRecurso = document.querySelector("#filtro-recurso");
+
+    function mensaje(texto, esError) {
+      aviso.textContent = texto;
+      aviso.classList.toggle("error", Boolean(esError));
+    }
+
+    function celda(texto) {
+      const td = document.createElement("td");
+      td.textContent = texto;
+      return td;
+    }
+
+    async function leerRespuesta(respuesta) {
+      const datos = await respuesta.json();
+      if (!respuesta.ok) {
+        throw new Error(datos.error || "No se pudo completar la acción.");
+      }
+      return datos;
+    }
+
+    async function cargarTurnos() {
+      const params = new URLSearchParams();
+      if (filtroFecha.value) params.set("fecha", filtroFecha.value);
+      if (filtroRecurso.value.trim()) params.set("recurso", filtroRecurso.value.trim());
+      const respuesta = await fetch("/api/turnos?" + params.toString());
+      const datos = await leerRespuesta(respuesta);
+      cuerpo.replaceChildren();
+      if (datos.turnos.length === 0) {
+        const fila = document.createElement("tr");
+        const td = celda("No hay turnos para este filtro.");
+        td.colSpan = 8;
+        td.className = "vacio";
+        fila.append(td);
+        cuerpo.append(fila);
+        return;
+      }
+      for (const turno of datos.turnos) {
+        const fila = document.createElement("tr");
+        if (turno.estado.toLowerCase() === "cancelado") fila.className = "cancelado";
+        fila.append(
+          celda(turno.id),
+          celda(turno.cliente),
+          celda(turno.recurso),
+          celda(turno.fecha),
+          celda(turno.hora_inicio),
+          celda(String(turno.duracion_min) + " min"),
+          celda(turno.estado)
+        );
+        const acciones = document.createElement("td");
+        if (turno.estado.toLowerCase() !== "cancelado") {
+          const boton = document.createElement("button");
+          boton.type = "button";
+          boton.className = "texto";
+          boton.textContent = "Cancelar";
+          boton.addEventListener("click", () => cancelarTurno(turno.id));
+          acciones.append(boton);
+        }
+        fila.append(acciones);
+        cuerpo.append(fila);
+      }
+    }
+
+    async function cancelarTurno(id) {
+      mensaje("");
+      try {
+        const respuesta = await fetch("/api/turnos/cancelar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+        await leerRespuesta(respuesta);
+        mensaje("Turno " + id + " cancelado.");
+        await cargarTurnos();
+      } catch (error) {
+        mensaje(error.message, true);
+      }
+    }
+
+    document.querySelector("#filtros").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      cargarTurnos().catch((error) => mensaje(error.message, true));
+    });
+
+    document.querySelector("#limpiar").addEventListener("click", () => {
+      filtroFecha.value = "";
+      filtroRecurso.value = "";
+      cargarTurnos().catch((error) => mensaje(error.message, true));
+    });
+
+    document.querySelector("#alta").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const formulario = evento.currentTarget;
+      const datos = Object.fromEntries(new FormData(formulario));
+      datos.duracion_min = Number(datos.duracion_min);
+      datos.estado = "reservado";
+      mensaje("");
+      try {
+        const respuesta = await fetch("/api/turnos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos)
+        });
+        await leerRespuesta(respuesta);
+        formulario.reset();
+        mensaje("Turno agregado.");
+        await cargarTurnos();
+      } catch (error) {
+        mensaje(error.message, true);
+      }
+    });
+
+    cargarTurnos().catch((error) => mensaje(error.message, true));
+  </script>
+</body>
+</html>
