@@ -56,3 +56,16 @@ python web/app.py
 ```
 
 Después abrí `http://localhost:8000` en el navegador para listar turnos (con filtro por fecha o recurso), agregar nuevos y cancelar por id.
+
+## Integración con n8n (Agente de IA)
+
+El proyecto incluye un agente en n8n (`n8n/Agente Gestor de Turnos.json`) conectado a la API local (`http://127.0.0.1:8000`) mediante tres herramientas HTTP:
+
+- **`listar_turnos`** (`GET /api/turnos`): consulta turnos y verifica disponibilidad.
+- **`crear_turno`** (`POST /api/turnos`): crea reservas (`id`, `cliente`, `recurso`, `fecha`, `hora_inicio`, `duracion_min`).
+- **`cancelar_turno`** (`POST /api/turnos/cancelar`): cancela turnos por `id`.
+
+### Uso
+1. Iniciar el servidor local en Python.
+2. Importar el JSON de `n8n/` en n8n y configurar las credenciales de Google Gemini.
+3. Interactuar desde el chat del workflow.
